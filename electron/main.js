@@ -16,6 +16,7 @@ const CACHE = path.join(app.getPath('userData'), 'cache');
 fs.mkdirSync(DOCS, { recursive: true });
 fs.mkdirSync(CACHE, { recursive: true });
 const progress = new Map();
+let mainWin = null;
 function realPath(uri) {
   let p = decodeURIComponent(String(uri || ''));
   let m = p.match(/^file:\/\/\/(docs|cache)\/?(.*)$/);
@@ -172,8 +173,18 @@ function startServer(root, port = 47839) {
       fs.createReadStream(f).pipe(res);
     });
     // Fixed port keeps the localhost origin stable so localStorage (favorites,
-    // history, settings) survives app restarts; fall back to ephemeral if taken.
-    srv.once('error', () => { if (port !== 0) startServer(root, 0).then(resolve); });
+    // history, settings) survives app restarts. A conflict on the fixed port by
+    // another program is reported explicitly; an ephemeral fallback would
+    // silently orphan the user's stored data on every restart.
+    srv.once('error', (e) => {
+      if (e && e.code === 'EADDRINUSE') {
+        const { dialog } = require('electron');
+        dialog.showErrorBox('Coptic Khmi', 'Another program is using local port ' + port + ', which Coptic Khmi needs for storing your data. Close that program (or any other copy of Coptic Khmi) and open the app again.');
+        app.quit();
+        return;
+      }
+      if (port !== 0) startServer(root, 0).then(resolve);
+    });
     srv.listen(port, '127.0.0.1', () => resolve(srv.address().port));
   });
 }
@@ -203,12 +214,12 @@ async function createWindow() {
     item.setSavePath(target);
     item.once('done', (_ev, state) => { if (state === 'completed' && !process.env.NO_REVEAL) shell.showItemInFolder(target); });
   });
-  const win = new BrowserWindow({
+  const win = (mainWin = new BrowserWindow({
     width: 1280, height: 900, minWidth: 420, minHeight: 600,
     backgroundColor: '#070202', title: 'Coptic ⲭⲏⲙⲓ',
     icon: path.join(__dirname, '..', 'assets', 'images', 'icon.png'),
     webPreferences: { contextIsolation: true, autoplayPolicy: 'no-user-gesture-required' },
-  });
+  }));
   if (process.platform === 'darwin') {
     Menu.setApplicationMenu(Menu.buildFromTemplate([
       { label: app.name, submenu: [{ role: 'about' }, { type: 'separator' }, { role: 'hide' }, { role: 'quit' }] },
@@ -229,5 +240,18 @@ async function createWindow() {
   win.loadURL(`http://127.0.0.1:${port}/`);
 }
 
-app.whenReady().then(createWindow);
+const gotLock = app.requestSingleInstanceLock();
+if (!gotLock) {
+  // A running copy already serves the stable origin; do not start a second
+  // server on an ephemeral port (its stored data would be lost on restart).
+  app.quit();
+} else {
+  app.on('second-instance', () => {
+    if (mainWin) {
+      if (mainWin.isMinimized()) mainWin.restore();
+      mainWin.focus();
+    }
+  });
+  app.whenReady().then(createWindow);
+}
 app.on('window-all-closed', () => app.quit());
