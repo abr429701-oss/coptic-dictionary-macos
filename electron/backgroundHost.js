@@ -15,6 +15,7 @@
 const { app, Tray, Menu, Notification, ipcMain, net } = require('electron');
 const path = require('path');
 const fs = require('fs');
+const os = require('os');
 const bm = require('./backgroundMode');
 
 function initBackgroundHost({ getWindow, iconPath }) {
@@ -24,9 +25,36 @@ function initBackgroundHost({ getWindow, iconPath }) {
   let quitting = false;
   let hardwareId = '';
 
+  // Login item, common for all three platforms (delta v2 §2.1): win32/darwin use Electron
+  // login items; Linux uses an XDG autostart entry. Honors XDG_CONFIG_HOME so sandboxed
+  // tests never touch anything outside it. The .desktop Exec carries --background so a
+  // login-started instance begins hidden in the tray (startedAtLogin below).
+  const autostartFile = () => path.join(
+    process.env.XDG_CONFIG_HOME || path.join(os.homedir(), '.config'),
+    'autostart', 'coptic-dictionary-linux.desktop');
   const applyLoginItem = () => {
-    if (process.platform !== 'win32' && process.platform !== 'darwin') return; // Linux: XDG in the Linux port
-    try { app.setLoginItemSettings({ openAtLogin: settings.read().startAtLogin }); } catch { /* best effort */ }
+    const want = !!settings.read().startAtLogin;
+    if (process.platform === 'win32' || process.platform === 'darwin') {
+      try { app.setLoginItemSettings({ openAtLogin: want }); } catch { /* best effort */ }
+      return;
+    }
+    try {
+      const file = autostartFile();
+      if (want) {
+        fs.mkdirSync(path.dirname(file), { recursive: true });
+        fs.writeFileSync(file, [
+          '[Desktop Entry]',
+          'Type=Application',
+          'Name=Coptic Khmi',
+          `Exec="${process.execPath}" --background`,
+          'Terminal=false',
+          'X-GNOME-Autostart-enabled=true',
+          '',
+        ].join('\n'));
+      } else {
+        fs.rmSync(file, { force: true });
+      }
+    } catch { /* best effort */ }
   };
 
   const showWindow = () => {
@@ -154,7 +182,8 @@ function initBackgroundHost({ getWindow, iconPath }) {
   );
 
   app.on('before-quit', () => { quitting = true; });
-  // macOS: clicking the dock icon must restore a hidden window (no 'close' event on dock click).
+  // macOS (delta v2 §2.2): clicking the dock icon must restore a hidden window; no 'close'
+  // event fires on dock click. 'activate' only fires on macOS, so this is a no-op elsewhere.
   app.on('activate', showWindow);
 
   let wasOpenedAtLogin = false;
