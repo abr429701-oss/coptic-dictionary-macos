@@ -158,7 +158,7 @@ function fetchDrive(url, req, res, hops) {
   }).on('error', () => { res.writeHead(502); res.end(); });
 }
 
-function startServer(root) {
+function startServer(root, port = 47839) {
   return new Promise((resolve) => {
     const srv = http.createServer((req, res) => {
       if (req.url.startsWith('/__fs/')) return handleFs(req, res);
@@ -171,7 +171,10 @@ function startServer(root) {
       res.writeHead(200, { 'Content-Type': MIME[path.extname(f).toLowerCase()] || 'application/octet-stream' });
       fs.createReadStream(f).pipe(res);
     });
-    srv.listen(0, '127.0.0.1', () => resolve(srv.address().port));
+    // Fixed port keeps the localhost origin stable so localStorage (favorites,
+    // history, settings) survives app restarts; fall back to ephemeral if taken.
+    srv.once('error', () => { if (port !== 0) startServer(root, 0).then(resolve); });
+    srv.listen(port, '127.0.0.1', () => resolve(srv.address().port));
   });
 }
 
