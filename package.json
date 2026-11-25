@@ -4,7 +4,7 @@
   "private": true,
   "main": "expo-router/entry",
   "scripts": {
-    "build:web": "expo export -p web && node scripts/fix-web-assets.js",
+    "build:web": "EXPO_PUBLIC_APP_VERSION=$(node -p \"require('./package.json').version\") expo export -p web && node scripts/fix-web-assets.js",
     "start": "electron electron/main.js",
     "dist:mac": "npm run build:web && electron-builder --mac"
   },

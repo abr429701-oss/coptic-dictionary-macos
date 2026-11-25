@@ -8,6 +8,17 @@
  */
 const { contextBridge, ipcRenderer } = require('electron');
 
+contextBridge.exposeInMainWorld('khmiUpdate', {
+  // download update zip, verify sha256 when given, extract to staging
+  downloadAndStage: (url, sha256) => ipcRenderer.invoke('update.downloadAndStage', url, sha256),
+  // swap staged build over the install dir and relaunch
+  relaunch: (extractedRoot) => ipcRenderer.invoke('update.relaunch', extractedRoot),
+  // renderer confirms a healthy load (dictionary rendered); only then may main drop the .bak
+  confirmHealthy: () => ipcRenderer.invoke('update.confirmHealthy'),
+  // real build architecture for per-arch update feed resolution in renderer
+  arch: process.arch,
+});
+
 contextBridge.exposeInMainWorld('khmiNotifications', {
   // items[] -> { accepted, rejected }; items validated in main
   syncSchedule: (items) => ipcRenderer.invoke('notifications.syncSchedule', items),
