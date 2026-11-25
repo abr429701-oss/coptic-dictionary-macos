@@ -168,9 +168,6 @@ export function SearchRow({
       <Animated.View
         style={[
           styles.box,
-          // Web-only: undo the global isRTL row flip so the search row matches the Android
-          // original (logo LEFT, input, then keyboard/filter buttons RIGHT).
-          Platform.OS === "web" && ({ flexDirection: "row-reverse" } as const),
           {
             borderColor: boxBorderColor as any,
             backgroundColor: boxBackgroundColor as any,

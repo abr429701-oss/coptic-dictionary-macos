@@ -34,10 +34,7 @@ export function Header({ onMenuPress, onSyncPress, isOfflineReady, isAbout = fal
       end={{ x: 1, y: 1 }}
       style={[styles.container, compact && styles.compactContainer, { paddingTop: topPad }]}
     >
-      {/* Web: I18nManager.isRTL=true (app/_layout.tsx) globally reverses row layouts,
-          which mirrored this row vs the Android original (hamburger LEFT, sync RIGHT).
-          Undo the flip for this row only so web matches Android pixel order. */}
-      <View style={[styles.btnRow, Platform.OS === "web" && { flexDirection: "row-reverse" as const }]}>
+      <View style={styles.btnRow}>
         <TouchableOpacity
           onPress={onMenuPress}
           style={styles.sideBtn}

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { View, Text, StyleSheet, Modal, Pressable, Platform } from "react-native";
+import { View, Text, StyleSheet, Modal, Pressable } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import { buildDateInfo, type DateInfo } from "@/lib/coptic-calendar";
 import { useLang, type Lang } from "@/contexts/LanguageContext";
@@ -83,15 +83,7 @@ export function CopticDateBar() {
   const displayDayName = isAr ? d.dayName : d.dayName.substring(0, 3);
 
   return (
-    <View
-      style={[
-        styles.bar,
-        { backgroundColor: barBg },
-        // Web-only: undo the global isRTL row flip so chip order matches the Android original
-        // (day name LEFT, then Coptic / Pharaonic / Gregorian cells left-to-right).
-        Platform.OS === "web" && { flexDirection: "row-reverse" as const },
-      ]}
-    >
+    <View style={[styles.bar, { backgroundColor: barBg }]}>
 
       {/* يوم الأسبوع - سطر واحد فقط */}
       <View style={[styles.dayPill, { backgroundColor: dayPillBg, borderColor: dayPillBorder }]}>
