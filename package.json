@@ -99,12 +99,14 @@
     },
     "mac": {
       "target": [
-        "dmg",
         "zip"
       ],
       "icon": "assets/images/icon.png",
       "category": "public.app-category.education"
     },
-    "artifactName": "Coptic-Khmi-mac-${version}-${arch}.${ext}"
+    "artifactName": "Coptic-Khmi-mac-${version}-${arch}.${ext}",
+    "directories": {
+      "output": "release"
+    }
   }
 }

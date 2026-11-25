@@ -21,8 +21,10 @@ Needs Node 20+.
 ## Build the macOS app
 
 ```
-npm run dist:mac       # .dmg + .zip in release/ (x64 and arm64)
+npm run dist:mac       # .zip in dist/ (x64 and arm64)
 ```
+
+The .zip contains the .app bundle: unzip, then move Coptic Khmi.app to Applications.
 
 Unsigned builds: macOS Gatekeeper will warn on first open. Right-click the app and choose
 Open, or allow it in System Settings > Privacy & Security. Signed/notarized builds need an
