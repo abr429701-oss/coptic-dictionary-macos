@@ -215,12 +215,16 @@ async function createWindow() {
     item.setSavePath(target);
     item.once('done', (_ev, state) => { if (state === 'completed' && !process.env.NO_REVEAL) shell.showItemInFolder(target); });
   });
+  const iconPath = path.join(__dirname, '..', 'assets', 'images', 'icon.png');
   const win = (mainWin = new BrowserWindow({
     width: 1280, height: 900, minWidth: 420, minHeight: 600,
     backgroundColor: '#070202', title: 'Coptic ⲭⲏⲙⲓ',
-    icon: path.join(__dirname, '..', 'assets', 'images', 'icon.png'),
+    icon: iconPath,
     webPreferences: { contextIsolation: true, autoplayPolicy: 'no-user-gesture-required', preload: path.join(__dirname, 'preload.js') },
   }));
+  const backgroundHost = require('./backgroundHost').initBackgroundHost({ getWindow: () => win, iconPath });
+  backgroundHost.attachWindow(win);
+  if (backgroundHost.startedAtLogin) win.hide();
   if (process.platform === 'darwin') {
     Menu.setApplicationMenu(Menu.buildFromTemplate([
       { label: app.name, submenu: [{ role: 'about' }, { type: 'separator' }, { role: 'hide' }, { role: 'quit' }] },
@@ -277,8 +281,11 @@ if (!gotLock) {
   app.quit();
 } else {
   app.on('second-instance', () => {
-    if (mainWin) {
+    // mainWin.show() is load-bearing: a tray-hidden window is not 'minimized', so
+    // restore() alone leaves it hidden and a relaunch from the OS icon appears to do nothing.
+    if (mainWin && !mainWin.isDestroyed()) {
       if (mainWin.isMinimized()) mainWin.restore();
+      mainWin.show();
       mainWin.focus();
     }
   });
