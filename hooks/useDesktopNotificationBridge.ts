@@ -19,6 +19,11 @@
  *     early before cancelling). Engagement notifications
  *     (retention / learning reminder / update reminder) re-anchor from `now`
  *     on every launch, exactly like Android's useEngagementNotifications.
+ *     First-launch race: if the dictionary cache is written AFTER the initial
+ *     post-splash sync, a 'khmi_entries_saved' DeviceEventEmitter event
+ *     (emitted by the shared entries-cache writer in useOfflineStorage)
+ *     re-triggers one sync; the queue policy then builds the daily queue
+ *     (0 pending < threshold) while keeping coptic/gregorian queues.
  *
  *  2. CLICK ROUTING: OS-notification clicks arrive via onOpen and follow the
  *     same routing as Android's response listeners:
@@ -197,7 +202,21 @@ export function useDesktopNotificationBridge(onSelectEntry?: (entry: DictionaryE
     };
 
     void sync();
-    return unsubscribe;
+
+    // First-launch race fix (cross-platform): the shared entries-cache writer
+    // emits 'khmi_entries_saved' after AsyncStorage.setItem completes. Allow
+    // one mid-session resync; the queue policy rebuilds the daily queue
+    // (0 pending < threshold) and keeps coptic/gregorian. Multiple emits are
+    // safe: kept queues make the resync a no-op.
+    const entriesSub = DeviceEventEmitter.addListener("khmi_entries_saved", () => {
+      lastSignatureRef.current = null;
+      void sync();
+    });
+
+    return () => {
+      unsubscribe();
+      entriesSub.remove();
+    };
   }, [bridge, splashDone, lang, t, scheduleSignature]);
 
   // ─── 3. Sheet admin-message bridge ─────────────────────────────────────────
