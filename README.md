@@ -1,8 +1,12 @@
-# Coptic Khmi - Desktop
+# Coptic Khmi - macOS
 
-Windows desktop version of the Coptic dictionary mobile app (`coptic-dictionary-mobile`).
-It runs the same React Native screens and data (dictionary, Bible, Learn Coptic, training, etc.) through
-`react-native-web` inside an Electron window. The mobile repo is not modified; this is a separate copy.
+macOS version of the Coptic dictionary app. It runs the same React Native screens and data
+(dictionary, Bible, Learn Coptic, training, etc.) through `react-native-web` inside an
+Electron window. Derived from `coptic-dictionary-desktop` v1.0.9 (aligned with mobile 1.3.1);
+this is a separate copy, the other repos are not modified.
+
+The dictionary database ships inside the app, so search works offline from first launch.
+Live content (remote Bible, audio/video) syncs or streams when online.
 
 ## Run (development)
 
@@ -14,30 +18,12 @@ npm start              # opens the Electron window
 
 Needs Node 20+.
 
-## Build a Windows app
+## Build the macOS app
 
 ```
-npm run dist:win       # installer + portable .exe in release/ (run on Windows)
+npm run dist:mac       # .dmg + .zip in release/ (x64 and arm64)
 ```
 
-Or without installing: `npx @electron/packager . "Coptic Khmi" --platform=win32 --arch=x64 --out=release --overwrite`
-after `npm run build:web`.
-
-## What differs from mobile
-
-- The Bible JSON files are in `public/bible/` and load on demand (instead of being bundled in one script).
-- The mobile-only "new version" popup and push-notification popup are turned off.
-- Native-only features (push notifications, haptics, background fetch, media library) do nothing on desktop.
-- Audio and Drive/GitHub links use the same URLs as the mobile app and need an internet connection.
-- `app/` , `components/`, `hooks/` are copied from mobile and may drift. Re-copy files when the mobile app changes.
-
-## Known differences / limits
-
-- Learn Coptic lessons stream from Google Drive (via a local proxy built into the app). The mobile app's
-  "download whole level for offline" is disabled in the web code path and not yet ported to desktop.
-- Dictionary audio offline cache works through the browser cache (same as the mobile web path).
-
-## Status
-
-v1.0.1. Verified in Electron: dictionary search, Bible reader, Learn Coptic list and video playback, training menu,
-name-in-Coptic, favorites, history, download/sync, about. RTL text direction matches an Arabic phone (Arabic right-aligned, English left-aligned). Exams, handwriting and share/export still being tested.
+Unsigned builds: macOS Gatekeeper will warn on first open. Right-click the app and choose
+Open, or allow it in System Settings > Privacy & Security. Signed/notarized builds need an
+Apple Developer certificate.

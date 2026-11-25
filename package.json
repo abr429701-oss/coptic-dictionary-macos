@@ -1,12 +1,12 @@
 {
-  "name": "coptic-dictionary-desktop",
-  "version": "1.0.9",
+  "name": "coptic-dictionary-macos",
+  "version": "1.0.0",
   "private": true,
   "main": "expo-router/entry",
   "scripts": {
     "build:web": "expo export -p web",
     "start": "electron electron/main.js",
-    "dist:win": "npm run build:web && electron-builder --win --x64"
+    "dist:mac": "npm run build:web && electron-builder --mac"
   },
   "devDependencies": {
     "@babel/core": "^7.25.2",
@@ -85,24 +85,26 @@
     "strip-ansi": "^7.2.0",
     "word-extractor": "^1.0.4"
   },
-  "description": "Coptic dictionary desktop app (Electron)",
+  "description": "Coptic dictionary macOS app (Electron)",
   "build": {
-    "appId": "com.khmi.copticdictionary.desktop",
+    "appId": "com.khmi.copticdictionary.macos",
     "productName": "Coptic Khmi",
     "files": [
       "electron/**",
       "dist/**",
       "assets/images/icon.png"
     ],
-    "win": {
-      "target": [
-        "nsis",
-        "portable"
-      ],
-      "icon": "assets/images/icon.png"
-    },
     "extraMetadata": {
       "main": "electron/main.js"
-    }
+    },
+    "mac": {
+      "target": [
+        "dmg",
+        "zip"
+      ],
+      "icon": "assets/images/icon.png",
+      "category": "public.app-category.education"
+    },
+    "artifactName": "Coptic-Khmi-mac-${version}-${arch}.${ext}"
   }
 }

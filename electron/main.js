@@ -206,7 +206,16 @@ async function createWindow() {
     icon: path.join(__dirname, '..', 'assets', 'images', 'icon.png'),
     webPreferences: { contextIsolation: true, autoplayPolicy: 'no-user-gesture-required' },
   });
-  Menu.setApplicationMenu(null);
+  if (process.platform === 'darwin') {
+    Menu.setApplicationMenu(Menu.buildFromTemplate([
+      { label: app.name, submenu: [{ role: 'about' }, { type: 'separator' }, { role: 'hide' }, { role: 'quit' }] },
+      { label: 'Edit', submenu: [{ role: 'undo' }, { role: 'redo' }, { type: 'separator' }, { role: 'cut' }, { role: 'copy' }, { role: 'paste' }, { role: 'selectAll' }] },
+      { label: 'View', submenu: [{ role: 'reload' }, { role: 'togglefullscreen' }] },
+      { label: 'Window', submenu: [{ role: 'minimize' }, { role: 'zoom' }, { role: 'close' }] },
+    ]));
+  } else {
+    Menu.setApplicationMenu(null);
+  }
   win.webContents.setWindowOpenHandler(({ url }) => { shell.openExternal(url); return { action: 'deny' }; });
   const applyZoom = () => {
     const w = win.getContentSize()[0];
