@@ -83,6 +83,7 @@ TextInput.defaultProps.allowFontScaling = false;
 TextInput.defaultProps.maxFontSizeMultiplier = 1;
 
 import { ErrorBoundary } from "@/components/ErrorBoundary";
+import { DesktopUpdateNotice } from "@/components/DesktopUpdateNotice";
 import { ThemeProvider } from "@/contexts/ThemeContext";
 import { FavoritesProvider } from "@/contexts/FavoritesContext";
 import { LanguageProvider } from "@/contexts/LanguageContext";
@@ -272,9 +273,12 @@ function RootLayoutNav() {
   }, [router]);
 
   return (
-    <Stack screenOptions={{ headerShown: false }}>
-      <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-    </Stack>
+    <>
+      <Stack screenOptions={{ headerShown: false }}>
+        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+      </Stack>
+      <DesktopUpdateNotice />
+    </>
   );
 }
 
