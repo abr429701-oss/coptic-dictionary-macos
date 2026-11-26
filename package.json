@@ -4,7 +4,7 @@
   "private": true,
   "main": "expo-router/entry",
   "scripts": {
-    "build:web": "EXPO_PUBLIC_APP_VERSION=$(node -p \"require('./package.json').version\") expo export -p web && node scripts/fix-web-assets.js",
+    "build:web": "EXPO_PUBLIC_APP_VERSION=$(node -p \"require('./package.json').version\") expo export -p web && node scripts/fix-web-assets.js && node scripts/pack-bible.js",
     "start": "electron electron/main.js",
     "dist:mac": "npm run build:web && electron-builder --mac"
   },
@@ -103,6 +103,11 @@
     "artifactName": "Coptic-Khmi-mac-${version}-${arch}.${ext}",
     "directories": {
       "output": "release"
-    }
+    },
+    "electronLanguages": [
+      "en-US",
+      "ar"
+    ],
+    "compression": "maximum"
   }
 }
