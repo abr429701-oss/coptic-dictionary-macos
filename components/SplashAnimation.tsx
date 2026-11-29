@@ -61,51 +61,39 @@ const SUB_SIZE = Math.min(Math.round(width * 0.03), 14);
 const ALPHA_SIZE = LOGO_SIZE;
 const WORD = ["Ⲭ", "ⲏ", "ⲙ", "ⲓ"];
 
-/* ─── صوت الويب — نفس جرس البداية الأصلي من تطبيق أندرويد ─────────────── */
-// Android plays the real asset assets/sounds/startup_bell.wav via expo-av.
-// The web build plays the SAME file (byte-identical, sha256-verified against
-// the mobile repo), not a synthesized substitute. Desktop browsers and
-// Electron normally allow autoplay; where platform policy blocks it (iOS
-// Safari) the SAME bell retries once on the first user gesture.
-const WEB_BELL_URL: string = (() => {
+// Exact Android startup sound: the same startup_bell.wav asset the native app
+// plays (sha256 df4af4a9...). Never substitute a different sound: if playback
+// cannot start (browser autoplay policy or a decode failure), we retry the
+// same file on the first user gesture, and otherwise stay silent.
+const STARTUP_WAV = require("@/assets/sounds/startup_bell.wav");
+function playOriginalStartupSound() {
   try {
-    const a = require("@/assets/sounds/startup_bell.wav");
-    return typeof a === "string" ? a : (a && (a.uri || a.default)) || "";
-  } catch (_) { return ""; }
-})();
-
-function playWebBellOnce(onDone: () => void) {
-  try {
-    if (!WEB_BELL_URL) { onDone(); return; }
-    const el = new (window as any).Audio(WEB_BELL_URL) as HTMLAudioElement;
+    const asset: any = STARTUP_WAV;
+    const url = typeof asset === "string" ? asset : (asset && asset.uri) || String(asset);
+    const el = new window.Audio(url);
     el.volume = 1.0;
-    let settled = false;
-    const finish = () => {
-      if (settled) return;
-      settled = true;
-      try { el.pause(); } catch (_) { }
-      onDone();
+    el.preload = "auto";
+    let done = false;
+    const attempt = (onBlocked: () => void) => {
+      if (done) return;
+      const pr = el.play();
+      if (pr && typeof pr.then === "function") {
+        pr.then(() => { done = true; }).catch(() => onBlocked());
+      }
     };
-    el.onended = finish;
-    el.onerror = finish;
-    const p = el.play();
-    if (p && typeof p.catch === "function") {
-      p.catch(() => {
-        const onGesture = () => {
-          try {
-            const el2 = new (window as any).Audio(WEB_BELL_URL) as HTMLAudioElement;
-            el2.volume = 1.0;
-            el2.onended = finish;
-            el2.onerror = finish;
-            el2.play().catch(() => finish());
-          } catch (_) { finish(); }
-        };
-        window.addEventListener("pointerdown", onGesture, { once: true });
-        window.addEventListener("touchstart", onGesture, { once: true });
-        window.addEventListener("keydown", onGesture, { once: true });
-      });
-    }
-  } catch (_) { onDone(); }
+    const armGesture = () => {
+      if (done) return;
+      const once = () => attempt(() => armGesture());
+      window.addEventListener("pointerdown", once, { once: true });
+      window.addEventListener("touchstart", once, { once: true });
+      window.addEventListener("keydown", once, { once: true });
+    };
+    el.addEventListener("playing", () => { done = true; });
+    el.addEventListener("error", () => armGesture());
+    attempt(() => armGesture());
+  } catch (_) {
+    // No audio at all is acceptable; a different sound is not.
+  }
 }
 
 interface Props { onFinish: () => void }
@@ -160,13 +148,11 @@ export function SplashAnimation({ onFinish }: Props) {
         if (Platform.OS === "web") {
           if (!introSoundStarted) {
             introSoundStarted = true;
-            playWebBellOnce(() => { if (mounted) setAudioFinished(true); });
-          } else if (mounted) {
-            setAudioFinished(true);
+            playOriginalStartupSound();
           }
           audioSafetyTimer = setTimeout(() => {
             if (mounted) setAudioFinished(true);
-          }, 6000);
+          }, 4800);
           return;
         }
 

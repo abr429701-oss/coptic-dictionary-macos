@@ -60,6 +60,7 @@ import {
   Cinzel_700Bold,
 } from "@expo-google-fonts/cinzel";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { DesktopUpdateNotice } from "@/components/DesktopUpdateNotice";
 import { Stack, useRouter } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import React, { useEffect, useRef, useState, Suspense } from "react";
@@ -83,7 +84,6 @@ TextInput.defaultProps.allowFontScaling = false;
 TextInput.defaultProps.maxFontSizeMultiplier = 1;
 
 import { ErrorBoundary } from "@/components/ErrorBoundary";
-import { DesktopUpdateNotice } from "@/components/DesktopUpdateNotice";
 import { ThemeProvider } from "@/contexts/ThemeContext";
 import { FavoritesProvider } from "@/contexts/FavoritesContext";
 import { LanguageProvider } from "@/contexts/LanguageContext";
@@ -274,12 +274,9 @@ function RootLayoutNav() {
   }, [router]);
 
   return (
-    <>
-      <Stack screenOptions={{ headerShown: false }}>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-      </Stack>
-      <DesktopUpdateNotice />
-    </>
+    <Stack screenOptions={{ headerShown: false }}>
+      <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+    </Stack>
   );
 }
 
@@ -349,6 +346,9 @@ function AppContent() {
       {/* Desktop: mobile push-notification modal disabled */}
 
       {/* Desktop: mobile store update prompt disabled */}
+
+      {/* Desktop (Electron) update notice: reads coptic-khmi-updates latest-<platform>.json */}
+      <DesktopUpdateNotice />
     </QueryClientProvider>
   );
 }

@@ -82,9 +82,6 @@ export async function saveEntries(entries: DictionaryEntry[]): Promise<void> {
     try {
       await FileSystem.writeAsStringAsync(filePath, json);
       await AsyncStorage.removeItem(KEYS.ENTRIES).catch(() => undefined);
-      // Notify listeners (desktop notification bridge) that the entries cache
-      // landed, so first-launch schedule sync can build the daily queue now
-      // instead of waiting for the next launch.
       DeviceEventEmitter.emit("khmi_entries_saved");
       return;
     } catch {
